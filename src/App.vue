@@ -20,3 +20,8 @@ import OBIModal from './components/OBIModal.vue'
   flex-direction: column;
 }
 </style>
+
+
+
+
+
