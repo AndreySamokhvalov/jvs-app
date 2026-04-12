@@ -1,0 +1,52 @@
+// /* styles/main.scss - добавьте в конец файла */
+
+// /* Ограничение ширины контента для десктопа */
+// .app {
+//   max-width: 1440px;
+//   margin: 0 auto;
+//   width: 100%;
+//   position: relative;
+// }
+
+// /* Центрирование контента на больших экранах */
+// @media (min-width: 1440px) {
+//   .app {
+//     box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+//   }
+  
+//   .main-chat,
+//   .dialogs-view,
+//   .settings-view {
+//     max-width: 1440px;
+//     margin: 0 auto;
+//   }
+// }
+
+// /* Адаптация для планшетов */
+// @media (max-width: 768px) {
+//   .app {
+//     max-width: 100%;
+//   }
+  
+//   .chat-header {
+//     padding: 8px 12px;
+//   }
+  
+//   .message .message-wrapper {
+//     max-width: 85% !important;
+//   }
+// }
+// /* Адаптация для планшетов */
+// @media (max-width: 768px) {
+//   .app {
+//     max-width: 100%;
+//   }
+  
+//   .chat-header {
+//     padding: 8px 12px;
+//   }
+  
+//   .message .message-wrapper {
+//     max-width: 85% !important;
+//   }
+// }

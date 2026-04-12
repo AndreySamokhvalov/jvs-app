@@ -1,139 +1,194 @@
+<!-- components/OBIModal.vue -->
 <template>
-  <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal">
-    <div class="modal-content">
+  <div class="obi-modal-overlay" @click.self="handleClose">
+    <div class="obi-modal">
       <div class="modal-header">
-        <h3>Библиотека медиа</h3>
-        <button @click="closeModal" class="close-button">×</button>
+        <h2>Библиотека ОБИ</h2>
+        <button class="close-btn" @click="handleClose">×</button>
       </div>
-      <div class="tabs">
+      
+      <div class="modal-tabs">
         <button
           v-for="tab in tabs"
-          :key="tab"
-          @click="setActiveTab(tab)"
-          :class="['tab', { active: activeTab === tab }]"
+          :key="tab.value"
+          :class="['tab', { active: activeTab === tab.value }]"
+          @click="activeTab = tab.value"
         >
-          {{ tab }}
+          {{ tab.label }}
         </button>
       </div>
-      <MediaGallery
-        :media-type="activeTab"
-        @select-media="selectMedia"
-      />
-      <div class="modal-footer">
-        <button @click="closeModal" class="cancel-button">Отмена</button>
-        <button
-          @click="addSelectedMedia"
-          :disabled="!selectedMedia"
-          class="add-button"
-        >
-          Добавить
-        </button>
+      
+      <div class="modal-gallery">
+        <MediaGallery
+          :media-items="currentMedia"
+          :active-type="activeTab"
+          @select="handleSelect"
+        />
       </div>
+      
+      <button class="add-btn" @click="handleAdd">
+        Добавить
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useChatStore } from '@/stores/chatStore'
+import { ref, computed, watch } from 'vue'
+import { useChatStore } from '../stores/chatStore'
 import MediaGallery from './MediaGallery.vue'
 
+const emit = defineEmits(['close', 'add'])
 const chatStore = useChatStore()
 
-// Вычисляемые свойства из store
-const isModalOpen = computed(() => chatStore.isModalOpen)
-const activeTab = computed(() => chatStore.activeMediaType)
-const selectedMedia = computed(() => chatStore.selectedMedia)
+const tabs = [
+  { label: 'GIF', value: 'gif' },
+  { label: 'Стикеры', value: 'sticker' },
+  { label: 'Мемы', value: 'meme' },
+  { label: 'Фото', value: 'photo' }
+]
 
-const tabs = ['GIF', 'Стикер', 'Мем', 'Фото']
+const activeTab = ref(chatStore.activeObiTab)
 
-const setActiveTab = (tab) => {
-  chatStore.setActiveMediaType(tab.toLowerCase())
+const currentMedia = computed(() => {
+  return chatStore.obiMedia[activeTab.value] || []
+})
+
+const handleSelect = (media) => {
+  chatStore.selectMedia(media)
 }
 
-const selectMedia = (media) => {
-  chatStore.setSelectedMedia(media)
+const handleAdd = () => {
+  if (chatStore.selectedMedia) {
+    emit('add')
+    handleClose()
+  }
 }
 
-const addSelectedMedia = () => {
-  // Здесь можно добавить логику вставки медиа в поле ввода
-  closeModal()
-}
-
-const closeModal = () => {
-  chatStore.toggleModal(false)
-  chatStore.setSelectedMedia(null)
+const handleClose = () => {
+  emit('close')
 }
 </script>
 
-<style scoped>
-.modal-overlay {
+<style lang="scss" scoped>
+.obi-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  right: 0;
+  bottom: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   z-index: 1000;
+  animation: fadeIn 0.2s ease;
 }
-.modal-content {
-  background: white;
-  border-radius: 12px;
+
+.obi-modal {
+  background: var(--bg-color);
+  border-radius: 16px;
   width: 90%;
   max-width: 600px;
   max-height: 80vh;
   display: flex;
   flex-direction: column;
+  animation: slideUp 0.3s ease;
+  
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    
+    h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      transition: background 0.2s;
+      
+      &:hover {
+        background: var(--bg-secondary);
+      }
+    }
+  }
+  
+  .modal-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    
+    .tab {
+      flex: 1;
+      padding: 8px 16px;
+      background: none;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      
+      &.active {
+        background: var(--message-bg-in);
+        color: white;
+      }
+      
+      &:hover:not(.active) {
+        background: var(--bg-secondary);
+      }
+    }
+  }
+  
+  .modal-gallery {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  
+  .add-btn {
+    margin: 16px;
+    padding: 12px;
+    background: var(--message-bg-in);
+    color: white;
+    border: none;
+    border-radius: 24px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    
+    &:hover {
+      opacity: 0.9;
+    }
+  }
 }
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px;
-  border-bottom: 1px solid #eee;
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.close-button {
-  font-size: 24px;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.tabs {
-  display: flex;
-  border-bottom: 1px solid #ddd;
-}
-.tab {
-  padding: 12px 16px;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-.tab.active {
-  border-bottom: 3px solid #007bff;
-  color: #007bff;
-}
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  padding: 16px;
-  border-top: 1px solid #eee;
-}
-.cancel-button, .add-button {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.add-button {
-  background: #007bff;
-  color: white;
-}
-.add-button:disabled {
-  background: #ccc;
-  cursor: not-allowed;
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 </style>

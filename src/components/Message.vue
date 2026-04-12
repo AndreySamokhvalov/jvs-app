@@ -1,20 +1,37 @@
+<!-- components/Message.vue -->
 <template>
-  <div :class="['message', message.sender]">
-    <div class="message-content">
-      {{ message.text }}
-      <img
-        v-if="message.media"
-        :src="message.media.url"
-        :alt="message.media.type"
-        class="media-preview"
-      />
+  <div :class="['message', message.sender === 'user' ? 'sent' : 'received']">
+    <div class="message-wrapper">
+      <div class="message-content">
+        <div class="sender-name" v-if="message.sender !== 'user'">
+          {{ message.sender === 'contact' ? chatStore.currentChat.name : 'Бот' }}
+        </div>
+        
+        <div class="message-bubble">
+          <div class="message-text" v-if="message.text && message.text !== '@гиф' && message.text !== '@стикер' && message.text !== '@мем' && message.text !== '@фото'">
+            {{ message.text }}
+          </div>
+          
+          <div v-if="message.media" class="media-preview">
+            <img :src="message.media.preview" :alt="message.media.title" class="media-img" />
+            <div class="media-caption">{{ message.media.title }}</div>
+          </div>
+        </div>
+        
+        <div class="message-meta">
+          <span class="time">{{ formatTime(message.timestamp) }}</span>
+          <span v-if="message.sender === 'user'" class="status">
+            {{ message.status === 'read' ? '✓✓' : '✓' }}
+          </span>
+        </div>
+      </div>
     </div>
-    <span class="timestamp">{{ formatTime(message.timestamp) }}</span>
   </div>
 </template>
 
 <script setup>
-// import { defineProps } from 'vue'
+import { computed } from 'vue'
+import { useChatStore } from '../stores/chatStore'
 
 const props = defineProps({
   message: {
@@ -23,38 +40,123 @@ const props = defineProps({
   }
 })
 
+const chatStore = useChatStore()
+
 const formatTime = (timestamp) => {
+  if (!timestamp) return ''
   const date = new Date(timestamp)
-  return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`
+  return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .message {
-  max-width: 70%;
-  padding: 8px 12px;
-  border-radius: 12px;
-  position: relative;
-}
-.user {
-  align-self: flex-end;
-  background-color: #007bff;
-  color: white;
-}
-.bot {
-  align-self: flex-start;
-  background-color: #f1f3f4;
-  color: #333;
-}
-.media-preview {
-  max-width: 100%;
-  max-height: 200px;
-  border-radius: 8px;
-  margin-top: 4px;
-}
-.timestamp {
-  font-size: 0.75em;
-  opacity: 0.7;
-  margin-left: 8px;
+  display: flex;
+  margin-bottom: 12px;
+  
+  &.sent {
+    justify-content: flex-end;
+    
+    .message-wrapper {
+      max-width: 70%;
+      
+      .message-content {
+        align-items: flex-end;
+        
+        .message-bubble {
+          background: var(--message-bg-in);
+          color: white;
+          border-radius: 18px 18px 4px 18px;
+        }
+        
+        .message-meta {
+          justify-content: flex-end;
+        }
+      }
+    }
+  }
+  
+  &.received {
+    justify-content: flex-start;
+    
+    .message-wrapper {
+      max-width: 70%;
+      
+      .message-content {
+        align-items: flex-start;
+        
+        .message-bubble {
+          background: var(--message-bg-out);
+          color: var(--text-color);
+          border-radius: 18px 18px 18px 4px;
+        }
+      }
+    }
+  }
+  
+  .message-wrapper {
+    .message-content {
+      display: flex;
+      flex-direction: column;
+      
+      .sender-name {
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        margin-left: 12px;
+        color: var(--text-secondary);
+      }
+      
+      .message-bubble {
+        padding: 8px 12px;
+        word-wrap: break-word;
+        
+        .message-text {
+          font-size: 14px;
+          line-height: 1.4;
+        }
+        
+        .media-preview {
+          margin-top: 4px;
+          
+          .media-img {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            
+            &:hover {
+              transform: scale(1.02);
+            }
+          }
+          
+          .media-caption {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 4px;
+          }
+        }
+      }
+      
+      .message-meta {
+        display: flex;
+        gap: 6px;
+        margin-top: 4px;
+        margin-left: 8px;
+        margin-right: 8px;
+        
+        .time {
+          font-size: 10px;
+          color: var(--text-secondary);
+        }
+        
+        .status {
+          font-size: 10px;
+          color: var(--text-secondary);
+        }
+      }
+    }
+  }
 }
 </style>

@@ -1,1 +1,90 @@
-/*# sourceMappingURL=main.css.map */
+
+
+
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
+
+.light {
+  --bg-color: #ffffff;
+  --bg-secondary: #f0f2f5;
+  --chat-bg: #efeae2;
+  --message-bg-out: #e4e6eb;
+  --message-bg-in: #0084ff;
+  --text-color: #050505;
+  --text-secondary: #65676b;
+  --border-color: #e4e6eb;
+  --header-bg: #ffffff;
+  --input-bg: #f0f2f5;
+}
+
+.dark {
+  --bg-color: #0a0a0a;
+  --bg-secondary: #1c1c1e;
+  --chat-bg: #0f0f0f;
+  --message-bg-out: #1c1c1e;
+  --message-bg-in: #2b5278;
+  --text-color: #ffffff;
+  --text-secondary: #8e8e93;
+  --border-color: #2c2c2e;
+  --header-bg: #1c1c1e;
+  --input-bg: #1c1c1e;
+}
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+/* styles/main.scss - добавьте в конец файла */
+
+/* Ограничение ширины контента для десктопа */
+.app {
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+}
+
+/* Центрирование контента на больших экранах */
+@media (min-width: 1440px) {
+  .app {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  }
+  
+  .main-chat,
+  .dialogs-view,
+  .settings-view {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+}
+
+/* Адаптация для планшетов */
+@media (max-width: 768px) {
+  .app {
+    max-width: 100%;
+  }
+  
+  .chat-header {
+    padding: 8px 12px;
+  }
+  
+  .message .message-wrapper {
+    max-width: 85% !important;
+  }
+}
